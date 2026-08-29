@@ -1,0 +1,5 @@
+{
+"name":"My Kids Calendar","short_name":"Kids Calendar","start_url":"./index.html",
+"display":"standalone","orientation":"landscape","background_color":"#f7f5ef","theme_color":"#7165dc",
+"icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]
+}

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6f63dc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<title>My Kids Calendar</title>
+<style>
+:root{--bg:#f7f5ef;--card:#fffdf9;--ink:#273044;--muted:#7b8190;--line:#e8e2d8;--purple:#7165dc;--purple-soft:#eeeaff;--green:#54a777;--yellow:#efb844;--blue:#74a9d8;--pink:#db82a6}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",sans-serif}button,input,select{font:inherit}
+.app{max-width:1250px;margin:auto;padding:20px 24px 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px}.title{font-size:30px;font-weight:850}.subtitle{color:var(--muted);font-size:14px;margin-top:3px}.clock{font-size:25px;font-weight:800}
+.children{display:flex;gap:12px;margin:17px 0}.child{flex:1;background:var(--card);border:2px solid transparent;border-radius:22px;padding:14px 16px;text-align:left;cursor:pointer;box-shadow:0 3px 14px #332b170d}.child.active{border-color:var(--purple);background:var(--purple-soft)}.child .avatar{font-size:30px;float:left;margin-right:12px}.child b{display:block;font-size:18px;padding-top:2px}.child small{color:var(--muted)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.day{min-width:92px;border:1px solid var(--line);border-radius:17px;background:var(--card);padding:9px 5px;text-align:center;cursor:pointer}.day .dow{font-size:12px;color:var(--muted)}.day strong{display:block;font-size:21px;margin:3px}.day small{color:var(--muted)}.day.active{background:var(--purple);color:#fff;border-color:var(--purple)}.day.active .dow,.day.active small{color:#fff}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.7fr);gap:16px;margin-top:8px}.panel{background:var(--card);border:1px solid var(--line);border-radius:27px;padding:18px;box-shadow:0 4px 18px #332b170d}
+.hero{background:var(--purple-soft);border-radius:22px;padding:18px;display:flex;justify-content:space-between;gap:12px;align-items:center}.hero h1{margin:0;font-size:27px}.hero p{margin:5px 0 0;color:var(--muted)}.score{text-align:right}.score b{font-size:30px;display:block}.bar{height:10px;background:#ddd9e8;border-radius:10px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--purple);border-radius:10px;transition:width .25s}
+.section{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 9px}.section h2{margin:0;font-size:18px}.section span{font-size:12px;color:var(--muted)}
+.tasks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.task{min-height:82px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:12px}.task.done{background:#f0faf4;border-color:#b9dfc7}.check{width:46px;height:46px;border-radius:15px;border:2px solid #ddd8cf;background:#fff;cursor:pointer;font-size:23px;flex:none}.task.done .check{background:var(--green);border-color:var(--green);color:#fff}.icon{font-size:27px}.taskname{font-weight:760;line-height:1.2;flex:1}.task.done .taskname{text-decoration:line-through;color:#8b928e}.points{font-size:12px;font-weight:850;white-space:nowrap}
+.side-title{font-size:19px;font-weight:850;margin-bottom:12px}.reward{background:#fff4d8;border-radius:21px;padding:17px;margin-bottom:12px}.reward .bigicon{font-size:35px}.reward h3{margin:5px 0}.reward p{color:var(--muted);font-size:13px;margin:5px 0 12px}.claim{border:0;background:var(--yellow);color:#fff;border-radius:13px;padding:11px 15px;font-weight:850;cursor:pointer}.claim:disabled{opacity:.4}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#f4f2ed;border-radius:18px;padding:14px}.metric small{color:var(--muted)}.metric b{display:block;font-size:22px;margin-top:3px}.rewards{margin-top:15px}.reward-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:12px 0}.reward-row:first-child{border-top:0}.reward-row button{border:0;background:var(--purple-soft);border-radius:11px;padding:8px 11px;font-weight:750;cursor:pointer}
+.parent{margin-top:13px;border:1px dashed #c8c0b2;border-radius:18px;padding:14px}.parent p{color:var(--muted);font-size:13px}.parent button{border:0;background:#ebe8e1;border-radius:12px;padding:10px 13px;font-weight:750;cursor:pointer}
+.overlay{position:fixed;inset:0;background:#1d203055;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.overlay.open{display:flex}.modal{width:min(620px,100%);background:var(--card);border-radius:25px;padding:20px;max-height:90vh;overflow:auto}.modal h2{margin-top:0}.form{display:grid;grid-template-columns:1.5fr .8fr .8fr;gap:8px;margin:10px 0}.form input,.form select{min-width:0;border:1px solid var(--line);border-radius:11px;padding:10px}.list-edit{border-top:1px solid var(--line);padding:9px 0;display:flex;align-items:center;gap:8px}.list-edit span{flex:1}.list-edit input{width:70px;padding:7px;border:1px solid var(--line);border-radius:9px}.danger{border:0;background:#f7e5e8;color:#9d4151;border-radius:9px;padding:7px 9px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.modal-actions button{border:0;border-radius:11px;padding:10px 14px;font-weight:750}.primary{background:var(--purple);color:#fff}.pinmsg{min-height:20px;color:#a34b5d;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#263044;color:#fff;padding:13px 17px;border-radius:15px;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.tasks{grid-template-columns:1fr}.title{font-size:25px}.clock{font-size:21px}}@media(max-width:520px){.children{flex-direction:column}.form{grid-template-columns:1fr 1fr}.hero h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="top"><div><div class="title">🌟 My Kids Calendar</div><div class="subtitle" id="date"></div></div><div style="display:flex;align-items:center;gap:10px"><button id="soundBtn" type="button" style="border:1px solid var(--line);background:var(--card);border-radius:14px;padding:9px 12px;cursor:pointer">🔊 Sound</button><div style="display:flex;align-items:center;gap:8px"><button id="musicBtn" type="button" style="border:1px solid var(--line);background:var(--card);border-radius:13px;padding:9px 11px;cursor:pointer">▶️ Music</button><button id="muteBtn" type="button" style="border:1px solid var(--line);background:var(--card);border-radius:13px;padding:9px 11px;cursor:pointer">🔊 Sound</button><div class="clock" id="clock"></div></div></div></header>
+<div class="children"><button class="child active" data-child="Heeba"><span class="avatar">👧</span><b>Heeba</b><small>My daily routine</small></button><button class="child" data-child="Ibrahim"><span class="avatar">👦</span><b>Ibrahim</b><small>My daily routine</small></button></div>
+<div class="days" id="days"></div>
+<div class="layout">
+<main class="panel">
+<div class="hero"><div><h1 id="childTitle">Heeba's Day</h1><p id="motivation">Small steps, big stars! ⭐</p></div><div class="score"><b id="stars">0 ⭐</b><span class="subtitle">of 50 today</span></div></div><div class="bar"><i id="bar"></i></div>
+<div class="section"><h2>☀️ Morning</h2><span id="morningCount"></span></div><div class="tasks" id="morning"></div>
+<div class="section"><h2>🏫 Daytime</h2><span id="dayCount"></span></div><div class="tasks" id="day"></div>
+<div class="section"><h2>🌙 Evening</h2><span id="eveningCount"></span></div><div class="tasks" id="evening"></div>
+</main>
+<aside class="panel">
+<div class="side-title">🎁 Reward Chest</div><div class="reward"><div class="bigicon">🏆</div><h3 id="rewardTitle">Your reward is waiting!</h3><p id="rewardText">Reach 50 stars to unlock today's reward.</p><button class="claim" id="claim" disabled>Claim daily reward</button></div>
+<div class="metrics"><div class="metric"><small>Completed</small><b id="completed">0/0</b></div><div class="metric"><small>Streak</small><b id="streak">🔥 0</b></div><div class="metric"><small>This week</small><b id="week">0 ⭐</b></div><div class="metric"><small>Goal</small><b>50 ⭐</b></div></div>
+<div class="rewards"><div class="section"><h2>🎁 Rewards</h2><span>Use stars</span></div>
+<div class="reward-row"><span>🍦 Ice cream</span><button data-cost="25" data-name="Ice cream">25 ⭐</button></div>
+<div class="reward-row"><span>🎮 30 min game</span><button data-cost="30" data-name="30 min game">30 ⭐</button></div>
+<div class="reward-row"><span>🎬 Choose family movie</span><button data-cost="40" data-name="Choose family movie">40 ⭐</button></div>
+<div class="reward-row"><span>🌟 Special reward</span><button data-cost="50" data-name="Special reward">50 ⭐</button></div></div>
+<div class="parent"><b>🔒 Parent Mode</b><p>Change tasks, star values and rewards.</p><button id="parentBtn">Open parent settings</button></div>
+</aside></div></div>
+<div class="overlay" id="overlay"><div class="modal"><h2>🔒 Parent Settings</h2><div id="pinArea"><p class="subtitle">Enter parent PIN.</p><input id="pin" inputmode="numeric" maxlength="4" placeholder="PIN" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:11px"><div class="pinmsg" id="pinmsg"></div><div class="modal-actions"><button id="cancelPin">Cancel</button><button class="primary" id="unlock">Unlock</button></div></div>
+<div id="editor" style="display:none"><p class="subtitle">Editing <b id="editChild">Heeba</b>. Changes apply to the selected child's routine.</p><div class="form"><input id="newName" placeholder="New task"><select id="newGroup"><option value="morning">Morning</option><option value="day">Daytime</option><option value="evening">Evening</option></select><input id="newStars" type="number" min="1" max="50" value="2"></div><button class="primary" id="addTask">Add task</button><div id="editList"></div><div class="modal-actions"><button id="closeEditor">Close</button></div></div>
+</div></div><div class="toast" id="toast"></div>
+<script>
+(()=>{
+
+let soundOn=true, audioCtx=null, musicTimer=null;
+function audio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
+function tone(freq,dur,type='sine',vol=.055,delay=0){if(!soundOn)return;const c=audio(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,c.currentTime+delay);g.gain.linearRampToValueAtTime(vol,c.currentTime+delay+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+delay+dur);o.connect(g);g.connect(c.destination);o.start(c.currentTime+delay);o.stop(c.currentTime+delay+dur+.03)}
+function successSound(){tone(660,.12,'sine',.06);tone(880,.16,'sine',.05,.09)}
+function rewardSound(){tone(523,.13,'triangle',.06);tone(659,.13,'triangle',.06,.12);tone(784,.22,'triangle',.06,.24)}
+function celebration(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.065,i*.12))}
+function startMusic(){if(!soundOn||musicTimer)return;const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];let i=0;musicTimer=setInterval(()=>{if(soundOn){tone(notes[i%notes.length],.32,'sine',.018);i++}},650)}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+
+
+const sounds={
+ task:new Audio('audio/task.wav'),
+ star:new Audio('audio/star.wav'),
+ reward:new Audio('audio/reward.wav'),
+ celebration:new Audio('audio/celebration.wav'),
+ music:new Audio('audio/music.wav')
+};
+sounds.music.loop=true;
+Object.values(sounds).forEach(a=>{a.preload='auto'});
+let soundOn=true,musicOn=false;
+function playSound(name,vol=0.8){if(!soundOn)return;const a=sounds[name];if(!a)return;a.volume=vol;a.currentTime=0;a.play().catch(()=>{})}
+function updateAudioButtons(){
+ document.getElementById('musicBtn').textContent=musicOn?'⏸️ Music':'▶️ Music';
+ document.getElementById('muteBtn').textContent=soundOn?'🔊 Sound':'🔇 Muted';
+}
+document.getElementById('musicBtn').onclick=()=>{
+ if(!musicOn){sounds.music.volume=.28;sounds.music.currentTime=0;sounds.music.play().then(()=>{musicOn=true;updateAudioButtons()}).catch(()=>toast('Tap again to start music'))}
+ else{sounds.music.pause();musicOn=false;updateAudioButtons()}
+};
+document.getElementById('muteBtn').onclick=()=>{
+ soundOn=!soundOn;
+ if(!soundOn){sounds.music.pause();musicOn=false}
+ updateAudioButtons();
+ if(soundOn)playSound('star',.65);
+};
+updateAudioButtons();
+
+const root=document.getElementById('app');
+const defaultRoutines={
+Heeba:[
+['morning','🕌','Fajr namaz',2],['morning','📖','Surah Yaseen · 1 page',3],['morning','🚿','Take shower',5],['morning','🎒','Get ready & leave at 7:15 AM',4],
+['day','🍽️','Finish lunch at dining table',4],['day','📚','Complete homework',9],
+['evening','🕌','Maghrib namaz',3],['evening','🧹','Put things back in place',8],['evening','🪥','Brush teeth & bedtime',12]
+],
+Ibrahim:[
+['morning','🕌','Fajr namaz',4],['morning','🚿','Take shower',5],['morning','🎒','Get ready & leave at 7:15 AM',4],
+['day','🍽️','Finish lunch at dining table',5],['day','🧸','Put toys away',6],['day','📚','Complete homework',8],
+['evening','🕌','Maghrib namaz',4],['evening','🧹','Help tidy the room',5],['evening','🪥','Brush teeth & bedtime',9]
+]};
+let routines=JSON.parse(localStorage.getItem('mkc_routines')||'null')||defaultRoutines;
+let state=JSON.parse(localStorage.getItem('mkc_state')||'{}')||{};
+let kid='Heeba', selected=new Date(); selected.setHours(12,0,0,0);
+const dateKey=d=>d.toISOString().slice(0,10), key=()=>dateKey(selected)+'_'+kid;
+function save(){localStorage.setItem('mkc_routines',JSON.stringify(routines));localStorage.setItem('mkc_state',JSON.stringify(state))}
+function done(){return state[key()]||{}}
+function stars(){const d=done();return routines[kid].reduce((s,t,i)=>s+(d[i]?Number(t[3]):0),0)}
+function toast(t){const x=document.getElementById('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1700)}
+function renderDays(){const box=document.getElementById('days');box.innerHTML='';for(let n=-2;n<=4;n++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);const b=document.createElement('button');b.className='day'+(dateKey(d)===dateKey(selected)?' active':'');b.innerHTML='<div class="dow">'+d.toLocaleDateString(undefined,{weekday:'short'})+'</div><strong>'+d.getDate()+'</strong><small>'+d.toLocaleDateString(undefined,{month:'short'})+'</small>';b.onclick=()=>{selected=d;render()};box.appendChild(b)}}
+function render(){document.getElementById('date').textContent=selected.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});document.getElementById('childTitle').textContent=kid+"'s Day";const tasks=routines[kid],d=done(),s=stars(),c=Object.values(d).filter(Boolean).length;document.getElementById('stars').textContent=s+' ⭐';document.getElementById('completed').textContent=c+'/'+tasks.length;document.getElementById('bar').style.width=Math.min(100,s/50*100)+'%';document.getElementById('motivation').textContent=s>=50?'🎉 Daily goal complete!':s>=35?'🌟 Amazing progress!':'Small steps, big stars! ⭐';document.getElementById('rewardTitle').textContent=s>=50?'🎉 Reward unlocked!':'🏆 Your reward is waiting!';document.getElementById('rewardText').textContent=s>=50?'Great job! Claim the daily reward.':'Earn '+(50-s)+' more stars to reach 50.';document.getElementById('claim').disabled=s<50;document.getElementById('week').textContent=s+' ⭐';document.getElementById('streak').textContent=s?'🔥 1':'🔥 0';
+['morning','day','evening'].forEach(g=>{const box=document.getElementById(g);box.innerHTML='';const list=tasks.map((t,i)=>({t,i})).filter(x=>x.t[0]===g);document.getElementById(g+'Count').textContent=list.filter(x=>d[x.i]).length+'/'+list.length+' done';list.forEach(({t,i})=>{const row=document.createElement('div');row.className='task'+(d[i]?' done':'');row.innerHTML='<button class="check" type="button">'+(d[i]?'✓':'')+'</button><div class="icon">'+t[1]+'</div><div class="taskname">'+t[2]+'</div><div class="points">+'+t[3]+'⭐</div>';row.querySelector('.check').onclick=()=>{d[i]=!d[i];state[key()]=d;save();render();if(d[i]){successSound();toast('⭐ +'+t[3]+' stars!');if(stars()>=50)celebration()}};box.appendChild(row)})});document.querySelectorAll('.child').forEach(b=>b.classList.toggle('active',b.dataset.child===kid));renderDays()}
+document.querySelectorAll('.child').forEach(b=>b.onclick=()=>{kid=b.dataset.child;render()});
+document.getElementById('claim').onclick=()=>{rewardSound();toast('🎉 '+kid+"'s daily reward is unlocked!");};
+document.querySelectorAll('[data-cost]').forEach(b=>b.onclick=()=>{const need=Number(b.dataset.cost)-stars();if(need<=0){rewardSound();toast('🎁 '+b.dataset.name+' unlocked!')}else{tone(220,.12,'sine',.035);toast('⭐ '+need+' more stars needed')}});
+const overlay=document.getElementById('overlay'),pinArea=document.getElementById('pinArea'),editor=document.getElementById('editor');
+document.getElementById('parentBtn').onclick=()=>{overlay.classList.add('open');pinArea.style.display='block';editor.style.display='none';document.getElementById('pin').value='';document.getElementById('pinmsg').textContent=''};
+document.getElementById('cancelPin').onclick=()=>overlay.classList.remove('open');
+document.getElementById('unlock').onclick=()=>{if(document.getElementById('pin').value==='1234'){pinArea.style.display='none';editor.style.display='block';document.getElementById('editChild').textContent=kid;renderEditor()}else document.getElementById('pinmsg').textContent='Incorrect PIN.'};
+document.getElementById('closeEditor').onclick=()=>overlay.classList.remove('open');
+function renderEditor(){const box=document.getElementById('editList');box.innerHTML='';routines[kid].forEach((t,i)=>{const row=document.createElement('div');row.className='list-edit';row.innerHTML='<span>'+t[1]+' '+t[2]+'</span><input type="number" min="1" max="50" value="'+t[3]+'"><button class="danger">Delete</button>';row.querySelector('input').onchange=e=>{t[3]=Math.max(1,Math.min(50,Number(e.target.value)||1));save();render()};row.querySelector('.danger').onclick=()=>{routines[kid].splice(i,1);save();render();renderEditor()};box.appendChild(row)})}
+document.getElementById('addTask').onclick=()=>{const name=document.getElementById('newName').value.trim();const group=document.getElementById('newGroup').value;const pts=Math.max(1,Math.min(50,Number(document.getElementById('newStars').value)||1));if(!name){toast('Enter a task name');return}routines[kid].push([group,'⭐',name,pts]);document.getElementById('newName').value='';save();render();renderEditor();toast('Task added')};
+document.getElementById('soundBtn').onclick=()=>{soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'🔊 Sound':'🔇 Muted';if(soundOn){successSound();startMusic()}else stopMusic()};
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}tick();setInterval(tick,30000);render();
+})();
+</script>
+</body>
+</html>
